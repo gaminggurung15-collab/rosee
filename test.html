@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>For You 🌹</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  background:linear-gradient(135deg,#ffd1dc,#fca5b4);
+}
+
+/* music */
+audio{display:none}
+
+/* petals */
+.petal{
+  position:absolute;
+  top:-10vh;
+  animation:fall linear infinite;
+  opacity:.8;
+}
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(180deg)}
+}
+
+/* pages */
+.page{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  opacity:0;
+  pointer-events:none;
+  transition:1.2s ease;
+}
+.page.active{opacity:1;pointer-events:auto}
+
+/* card */
+.card{
+  width:90%;
+  max-width:360px;
+  padding:34px;
+  text-align:center;
+  border-radius:30px;
+  background:rgba(255,255,255,.9);
+  backdrop-filter:blur(10px);
+  box-shadow:0 35px 70px rgba(0,0,0,.25);
+}
+
+/* rose */
+.rose{
+  font-size:82px;
+  animation:beat 2.5s infinite;
+}
+@keyframes beat{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.12)}
+}
+
+h1{color:#d8005a;margin:12px 0}
+
+.name{
+  font-size:22px;
+  color:#ff4d6d;
+  font-weight:600;
+  margin-bottom:10px;
+}
+
+.text{
+  font-size:16px;
+  line-height:1.75;
+  color:#555;
+  margin-top:15px;
+  min-height:120px;
+}
+
+button{
+  margin-top:26px;
+  padding:13px 30px;
+  border:none;
+  border-radius:28px;
+  background:#e6005c;
+  color:#fff;
+  font-size:15px;
+  cursor:pointer;
+  box-shadow:0 12px 25px rgba(230,0,92,.4);
+}
+button:hover{opacity:.9}
+
+.signature{
+  margin-top:18px;
+  font-size:14px;
+  color:#777;
+}
+
+/* tap to unmute */
+.unmute{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.35);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:10;
+}
+.unmute button{
+  background:#ff4d6d;
+  font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUDIO -->
+<audio id="bgm" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9c74d1f4f6.mp3">
+</audio>
+
+<!-- TAP TO UNMUTE -->
+<div class="unmute" id="unmute">
+  <button onclick="startMusic()">Tap to Begin 🎵</button>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page active" id="p1">
+  <div class="card">
+    <div class="rose">🌹</div>
+    <h1>Happy Rose Day</h1>
+    <div class="name" id="nameField">Someone Special ❤️</div>
+    <div class="text">
+      This isn’t just a rose.<br>
+      It’s a quiet feeling,<br>
+      sent gently from the heart.
+    </div>
+    <button onclick="go(2)">Continue 🌸</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="p2">
+  <div class="card">
+    <h1>A Small Truth</h1>
+    <div class="text">
+      Some people become important<br>
+      without asking,<br>
+      without trying.<br><br>
+      You are one of them.
+    </div>
+    <button onclick="go(3)">Next 💌</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="p3">
+  <div class="card">
+    <h1>From a Distance</h1>
+    <div class="text">
+      Even when miles apart,<br>
+      your presence feels close.<br><br>
+      Your thought brings calm,<br>
+      your name brings a smile.
+    </div>
+    <button onclick="go(4)">One Last Page 🌹</button>
+  </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="p4">
+  <div class="card">
+    <div class="rose">🌹</div>
+    <h1>Just So You Know</h1>
+    <div class="text" id="finalText"></div>
+    <div class="signature">— From someone who truly cares</div>
+  </div>
+</div>
+
+<script>
+/* petals */
+for(let i=0;i<26;i++){
+  let p=document.createElement("div");
+  p.className="petal";
+  p.innerHTML="🌹";
+  p.style.left=Math.random()*100+"vw";
+  p.style.fontSize=16+Math.random()*18+"px";
+  p.style.animationDuration=7+Math.random()*6+"s";
+  document.body.appendChild(p);
+}
+
+/* name from URL */
+const params = new URLSearchParams(window.location.search);
+const name = params.get("name");
+if(name){
+  document.getElementById("nameField").innerText = decodeURIComponent(name)+" ❤️";
+  document.title = "For "+decodeURIComponent(name)+" 🌹";
+}
+
+/* tap to unmute */
+function startMusic(){
+  const audio=document.getElementById("bgm");
+  audio.play();
+  document.getElementById("unmute").style.display="none";
+}
+
+/* typing effect (final page only) */
+const finalMessage =
+`This rose is simple,
+but the feeling is real.
+
+You are admired.
+You are appreciated.
+You are thought of — warmly.`;
+
+function typeFinal(){
+  let i=0, el=document.getElementById("finalText");
+  el.innerHTML="";
+  const t=setInterval(()=>{
+    el.innerHTML+=finalMessage[i++].replace(/\n/g,"<br>");
+    if(i>=finalMessage.length) clearInterval(t);
+  },45);
+}
+
+/* navigation */
+function go(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  if(n===4) setTimeout(typeFinal,400);
+}
+</script>
+
+</body>
+</html>
